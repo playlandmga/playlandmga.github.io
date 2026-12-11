@@ -343,9 +343,11 @@ const demoApi = (() => {
   return {
     async carregar() { return dados; },
     async cancelar(id) { const r = dados.reservas.find(x => x.id === id); if (r) r.status = 'cancelada'; },
+    async cancelarVarios(ids) { dados.reservas.forEach(r => { if (ids.includes(r.id)) r.status = 'cancelada'; }); },
     async criarManual(f) {
       const ativo = r => r.status === 'paga' || r.status === 'pendente';
-      if (dados.reservas.some(r => ativo(r) && r.produto_id === f.produto_id && r.data === f.data)) throw { code: '23505' };
+      const dias = f.dias || [f.data];
+      if (dados.reservas.some(r => ativo(r) && r.produto_id === f.produto_id && dias.includes(r.data))) throw { code: '23505' };
       let cid = null;
       if (!f.bloqueio) {
         const tel = normTel(f.telefone);
@@ -353,7 +355,7 @@ const demoApi = (() => {
         if (!c) { c = { id: ++seq, nome: f.nome, telefone: tel, email: null, aceita_ofertas: false, aceita_ofertas_em: null, observacoes: null, ultimo_contato_em: null }; dados.clientes.push(c); }
         cid = c.id;
       }
-      dados.reservas.push({ id: ++seq, produto_id: f.produto_id, data: f.data, nome: f.bloqueio ? 'Bloqueio' : f.nome, telefone: f.bloqueio ? null : normTel(f.telefone), valor_centavos: f.valor_centavos, status: 'paga', origem: 'manual', cliente_id: cid, observacoes: f.observacoes, expira_em: null });
+      dias.forEach(data => dados.reservas.push({ id: ++seq, produto_id: f.produto_id, data, nome: f.bloqueio ? 'Bloqueio' : f.nome, telefone: f.bloqueio ? null : normTel(f.telefone), valor_centavos: f.valor_centavos, status: 'paga', origem: 'manual', cliente_id: cid, observacoes: f.observacoes, expira_em: null }));
     },
     async salvarProduto(id, p) {
       if (id) Object.assign(dados.produtos.find(x => x.id === id), p);
@@ -382,6 +384,7 @@ const realApi = {
     return { produtos: p.data, reservas: r.data, clientes: c.data };
   },
   async cancelar(id) { const { error } = await sb.from('reservas').update({ status: 'cancelada' }).eq('id', id); if (error) throw error; },
+  async cancelarVarios(ids) { const { error } = await sb.from('reservas').update({ status: 'cancelada' }).in('id', ids); if (error) throw error; },
   async criarManual(f) {
     let cliente_id = null, tel = null;
     if (!f.bloqueio) {
@@ -390,7 +393,8 @@ const realApi = {
       if (!ex) { const { data: novo, error: e1 } = await sb.from('clientes').insert({ nome: f.nome, telefone: tel }).select('id').single(); if (e1) throw e1; ex = novo; }
       cliente_id = ex.id;
     }
-    const { error } = await sb.from('reservas').insert({ produto_id: f.produto_id, data: f.data, nome: f.bloqueio ? 'Bloqueio' : f.nome, telefone: tel, valor_centavos: f.valor_centavos, status: 'paga', origem: 'manual', cliente_id, observacoes: f.observacoes });
+    const base = { produto_id: f.produto_id, nome: f.bloqueio ? 'Bloqueio' : f.nome, telefone: tel, valor_centavos: f.valor_centavos, status: 'paga', origem: 'manual', cliente_id, observacoes: f.observacoes };
+    const { error } = await sb.from('reservas').insert((f.dias || [f.data]).map(data => ({ ...base, data })));
     if (error) throw error;
   },
   async salvarProduto(id, p) {
@@ -466,6 +470,18 @@ function abrirDia(k) {
     h('button', { class: 'btn', onclick: () => abrirNova(k) }, 'Reservar ou bloquear este dia'));
 }
 
+const listarDias = (de, ate) => { const r = []; for (let d = parse(de); iso(d.getFullYear(), d.getMonth(), d.getDate()) <= ate && r.length < 400; d.setDate(d.getDate() + 1)) r.push(iso(d.getFullYear(), d.getMonth(), d.getDate())); return r; };
+// Dias seguidos bloqueados do mesmo brinquedo e com a mesma observação (um "período")
+function periodoBloqueio(r) {
+  const mesmo = x => tipoRes(x) === 'bloq' && x.produto_id === r.produto_id && (x.observacoes || '') === (r.observacoes || '');
+  const porData = {}; ativas().filter(mesmo).forEach(x => { porData[x.data] = x; });
+  const dia = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const lista = [r]; let k = r.data;
+  while (porData[dia(k, -1)]) { k = dia(k, -1); lista.unshift(porData[k]); }
+  k = r.data; while (porData[dia(k, 1)]) { k = dia(k, 1); lista.push(porData[k]); }
+  return lista;
+}
+
 function cartao(r) {
   const t = tipoRes(r), bloq = t === 'bloq';
   return h('article', { class: 'res' },
@@ -476,7 +492,21 @@ function cartao(r) {
     h('p', { class: 'mu peq' }, r.origem === 'manual' ? 'Lançada por vocês.' : 'Feita pelo site.'),
     h('div', { class: 'acoes' },
       r.telefone && !bloq ? h('a', { class: 'sec wa', href: waLink(r.telefone, `Olá, ${primeiro(r.nome)}! Aqui é da ${NEGOCIO}, sobre a sua reserva do dia ${br(r.data)}.`), target: '_blank', rel: 'noopener' }, 'Chamar no WhatsApp') : null,
-      h('button', { class: 'sec perigo', onclick: () => confirmarCancelar(r) }, bloq ? 'Remover bloqueio' : 'Cancelar reserva')));
+      h('button', { class: 'sec perigo', onclick: () => confirmarCancelar(r) }, bloq ? 'Remover bloqueio deste dia' : 'Cancelar reserva'),
+      bloq && periodoBloqueio(r).length > 1 ? h('button', { class: 'sec perigo', onclick: () => confirmarLiberarPeriodo(r) }, `Remover o período inteiro (${periodoBloqueio(r).length} dias)`) : null));
+}
+
+function confirmarLiberarPeriodo(r) {
+  const lista = periodoBloqueio(r), de = lista[0].data, ate = lista[lista.length - 1].data;
+  abrirFolha('Remover bloqueio do período',
+    h('p', {}, `Liberar ${lista.length} dias de ${br(de)} a ${br(ate)} para ${nomeProd(r.produto_id)}? As datas voltam a ficar livres no site.`),
+    h('div', { class: 'acoes' },
+      h('button', { class: 'sec', onclick: () => abrirDia(r.data) }, 'Manter'),
+      h('button', { class: 'btn perigoBg', style: 'width:auto;flex:1', onclick: async e => {
+        e.target.disabled = true;
+        try { await D.cancelarVarios(lista.map(x => x.id)); await recarregar(); folha.close(); toast('Período liberado.'); }
+        catch (err) { erroToast(err); e.target.disabled = false; }
+      } }, 'Liberar período')));
 }
 
 function confirmarCancelar(r) {
@@ -499,6 +529,10 @@ function abrirNova(dataPre) {
   let tipo = 'reserva';
   const sel = h('select', {}, prods.map(p => h('option', { value: p.id }, p.nome)));
   const data = h('input', { type: 'date', value: dataPre || HOJE });
+  const dataFim = h('input', { type: 'date' });
+  const lblData = h('label', {}, 'Data', data);
+  const lblFim = h('label', { hidden: true }, 'Até (opcional, para bloquear vários dias)', dataFim);
+  const dica = h('p', { class: 'mu peq', hidden: true }, 'Para bloquear um período, preencha "Até". Exemplo: de 01/12 até 20/12 bloqueia os 20 dias. Dias que já têm reserva são mantidos.');
   const nome = h('input', { autocomplete: 'off', maxlength: '120' });
   const tel = h('input', { type: 'tel', inputmode: 'tel', placeholder: '(44) 99999-9999', autocomplete: 'off' });
   const valor = h('input', { inputmode: 'decimal', placeholder: '129,90' });
@@ -510,14 +544,30 @@ function abrirNova(dataPre) {
   const botao = h('button', { class: 'btn' }, 'Salvar reserva');
   const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Tipo de lançamento' },
     h('label', {}, h('input', { type: 'radio', name: 'tp', value: 'reserva', checked: true }), h('span', {}, 'Reserva de cliente')),
-    h('label', {}, h('input', { type: 'radio', name: 'tp', value: 'bloqueio' }), h('span', {}, 'Bloquear data')));
-  seg.addEventListener('change', e => { tipo = e.target.value; campos.hidden = tipo === 'bloqueio'; botao.textContent = tipo === 'bloqueio' ? 'Bloquear data' : 'Salvar reserva'; });
+    h('label', {}, h('input', { type: 'radio', name: 'tp', value: 'bloqueio' }), h('span', {}, 'Bloquear datas')));
+  seg.addEventListener('change', e => {
+    tipo = e.target.value; const bq = tipo === 'bloqueio';
+    campos.hidden = bq; lblFim.hidden = dica.hidden = !bq; lblData.firstChild.textContent = bq ? 'De' : 'Data';
+    botao.textContent = bq ? 'Bloquear' : 'Salvar reserva';
+  });
   const falha = t => { msg.textContent = t; msg.hidden = false; };
   botao.onclick = async () => {
     msg.hidden = true;
     const f = { produto_id: Number(sel.value), data: data.value, bloqueio: tipo === 'bloqueio', observacoes: obs.value.trim() || null, valor_centavos: 0 };
     if (!prods.length) return falha('Cadastre um brinquedo antes de lançar reservas.');
     if (!f.data) return falha('Escolha a data.');
+    f.dias = [f.data]; let pulados = [];
+    if (f.bloqueio) {
+      if (f.data < HOJE) return falha('Escolha uma data de hoje em diante.');
+      if (dataFim.value) {
+        if (dataFim.value < f.data) return falha('A data final precisa ser igual ou depois da inicial.');
+        f.dias = listarDias(f.data, dataFim.value);
+        if (f.dias.length > 366) return falha('O período pode ter no máximo 366 dias.');
+      }
+      const ocup = new Set(ativas().filter(r => r.produto_id === f.produto_id).map(r => r.data));
+      pulados = f.dias.filter(d => ocup.has(d)); f.dias = f.dias.filter(d => !ocup.has(d));
+      if (!f.dias.length) return falha(pulados.length > 1 ? 'Todas essas datas já estão ocupadas.' : 'Essa data já está ocupada para este brinquedo.');
+    }
     if (!f.bloqueio) {
       f.nome = nome.value.trim(); f.telefone = tel.value;
       const t = normTel(f.telefone);
@@ -526,11 +576,14 @@ function abrirNova(dataPre) {
       f.valor_centavos = centavos(valor.value);
     }
     botao.disabled = true;
-    try { await D.criarManual(f); await recarregar(); folha.close(); toast(f.bloqueio ? 'Data bloqueada.' : 'Reserva salva.'); }
+    try {
+      await D.criarManual(f); await recarregar(); folha.close();
+      toast(!f.bloqueio ? 'Reserva salva.' : f.dias.length === 1 ? 'Data bloqueada.' : `${f.dias.length} dias bloqueados.` + (pulados.length ? ` ${pulados.length} já estavam ocupados e foram mantidos.` : ''));
+    }
     catch (e) { botao.disabled = false; console.error(e); falha(e && e.code === '23505' ? 'Essa data já está ocupada para este brinquedo.' : 'Não foi possível salvar. Tente de novo.'); }
   };
   abrirFolha('Nova reserva ou bloqueio', seg,
-    h('div', { class: 'campos' }, h('label', {}, 'Brinquedo', sel), h('label', {}, 'Data', data)),
+    h('div', { class: 'campos' }, h('label', {}, 'Brinquedo', sel), lblData, lblFim, dica),
     campos, h('label', {}, 'Observação (opcional)', obs), msg, botao);
 }
 
