@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Playland Locações | Confirmando pagamento</title>
+<meta name="theme-color" content="#12307a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8e6;--card:#fff;--tx:#12307a;--mu:#4a5d8f;--pk:#d6006f;--li:#8de21a;--ye:#ffe431;--bl:#1db3f5;--wa:#0b7a3b;--er:#b42318;--bd:#dfe6f5;
+  color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--pk);color:var(--tx);font:17px/1.5 "Nunito",system-ui,sans-serif;font-weight:600;display:grid;place-items:center;padding:1.25rem}
+main{width:100%;max-width:440px;background:var(--card);border:3px solid var(--tx);border-radius:28px;padding:2rem 1.5rem;text-align:center;box-shadow:0 7px 0 var(--tx);position:relative;overflow:hidden}
+main::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:linear-gradient(90deg,var(--pk) 0 25%,#ff8a00 25% 50%,var(--li) 50% 75%,var(--bl) 75%)}
+[hidden]{display:none!important}
+.selo{width:88px;height:88px;margin:.6rem auto 1.1rem;border-radius:50%;border:3px solid var(--tx);background:var(--li);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.selo.erro{background:var(--er)}.selo svg{width:46px;height:46px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.giro{width:60px;height:60px;margin:.6rem auto 1.25rem;border-radius:50%;border:6px solid var(--bd);border-top-color:var(--pk);animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.selo,.giro{animation:none}}
+h1{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:clamp(1.7rem,6.5vw,2.1rem);line-height:1.1;margin:0 0 .6rem}
+p{margin:0 0 1rem;color:var(--mu)}
+.resumo{background:#fff3b8;border:3px dashed var(--tx);border-radius:16px;padding:.9rem 1rem;margin:1.25rem 0;text-align:left;font-size:.95rem}
+.resumo div{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0}
+.resumo span:first-child{color:var(--mu)}.resumo span:last-child{color:var(--tx);font-weight:700;text-align:right}
+a.wa{display:flex;align-items:center;justify-content:center;gap:.6rem;background:var(--wa);color:#fff;text-decoration:none;font:600 1.15rem "Fredoka",sans-serif;padding:1rem;border:3px solid var(--tx);border-radius:18px;min-height:60px;box-shadow:0 5px 0 var(--tx)}
+a.wa:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tx)}
+a.wa:focus-visible,a.voltar:focus-visible{outline:4px solid var(--bl);outline-offset:3px}
+a.wa svg{width:26px;height:26px;flex:none}
+.voltar{display:inline-block;margin-top:1.1rem;color:var(--tx);font-size:.95rem;font-weight:700}
+.marca{margin:1.4rem 0 0;font:600 .9rem "Fredoka",sans-serif;color:var(--mu)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#ff1a8c,#ff5aa8)}
+.w{position:absolute;left:-6%;width:112%;height:300vh;color:var(--c)}
+.w svg{display:block;width:100%;height:30vh;animation:sway var(--s) ease-in-out infinite alternate}
+.w i{display:block;height:calc(100% - 30vh + 1px);margin-top:-1px;background:var(--c)}
+@keyframes sway{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+@media (prefers-reduced-motion:reduce){.w svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="w" style="top:5vh;--c:#ff8a00;--k:0.10;--s:11s"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0,90 C150,10 300,170 500,90 S850,20 1000,100 L1000,300 L0,300Z" fill="currentColor"/></svg><i></i></div><div class="w" style="top:24vh;--c:#8de21a;--k:0.17;--s:14s"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0,60 C200,150 350,0 550,80 S850,150 1000,50 L1000,300 L0,300Z" fill="currentColor"/></svg><i></i></div><div class="w" style="top:46vh;--c:#1db3f5;--k:0.24;--s:12s"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0,110 C180,20 380,170 580,70 S880,120 1000,40 L1000,300 L0,300Z" fill="currentColor"/></svg><i></i></div><div class="w" style="top:68vh;--c:#ffe431;--k:0.31;--s:16s"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0,50 C220,140 420,10 620,90 S900,10 1000,100 L1000,300 L0,300Z" fill="currentColor"/></svg><i></i></div><div class="w" style="top:88vh;--c:#ff1a8c;--k:0.38;--s:13s"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0,100 C200,20 400,150 600,60 S900,140 1000,70 L1000,300 L0,300Z" fill="currentColor"/></svg><i></i></div></div>
+<main aria-live="polite">
+  <!-- 1. Verificando -->
+  <section id="verificando">
+    <div class="giro" aria-hidden="true"></div>
+    <h1>Confirmando seu pagamento</h1>
+    <p>Isso leva só alguns segundos. Não feche esta página.</p>
+  </section>
+
+  <!-- 2. Aprovado (só aparece depois que o servidor confirma) -->
+  <section id="aprovado" hidden>
+    <div class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#12307a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>Obrigado pela sua reserva!</h1>
+    <p>Seu pagamento foi aprovado. Falta só um passo: fale com a gente pelo WhatsApp para confirmar os detalhes da locação.</p>
+    <div class="resumo" id="resumo"></div>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.2.5.1.6 0l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+      Entre em contato para confirmar sua reserva
+    </a>
+    <p class="marca">Playland Locações</p>
+  </section>
+
+  <!-- 3. Não confirmado -->
+  <section id="negado" hidden>
+    <div class="selo erro" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg></div>
+    <h1>Pagamento não confirmado</h1>
+    <p id="motivo">Não encontramos um pagamento aprovado para esta reserva. Se você acabou de pagar, aguarde um minuto e recarregue a página.</p>
+    <a class="voltar" href="index.html">Voltar para a agenda</a>
+  </section>
+</main>
+
+<script>
+const q = new URLSearchParams(location.search);
+const params = {
+  order_nsu: q.get("order_nsu"),
+  transaction_nsu: q.get("transaction_nsu"),
+  slug: q.get("slug")
+};
+const mostrar = id => ["verificando","aprovado","negado"].forEach(s => document.getElementById(s).hidden = s !== id);
+
+function aprovar(r) {
+  document.title = "Reserva confirmada";
+  const box = document.getElementById("resumo");
+  [["Reserva", "#" + r.reserva], ["Brinquedo", r.produto], ["Data", r.data], ["Nome", r.nome], ["Pago via", r.metodo]]
+    .filter(l => l[1]).forEach(([rot, val]) => {
+      const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = rot; b.textContent = val; d.append(a, b); box.append(d);
+    });
+  // O link do WhatsApp vem do servidor, só quando o pagamento está aprovado
+  if (r.whatsapp && r.whatsapp.startsWith("https://wa.me/")) document.getElementById("wa").href = r.whatsapp;
+  mostrar("aprovado");
+}
+
+async function verificar(tentativa = 1) {
+  if (!params.order_nsu || !params.transaction_nsu || !params.slug) {
+    document.getElementById("motivo").textContent = "Este link não tem os dados do pagamento. Acesse a página pelo checkout.";
+    return mostrar("negado");
+  }
+  try {
+    const resp = await fetch("https://cmbfomhvyadvpjxezdny.supabase.co/functions/v1/verificar?" + new URLSearchParams(params));
+    const r = await resp.json();
+    if (r.pago) return aprovar(r);
+    if (r.motivo === "conflito") {
+      document.getElementById("motivo").textContent = "Seu pagamento foi recebido, mas a data foi reservada por outra pessoa enquanto você pagava. Vamos estornar o valor; fale com a gente pelo WhatsApp se tiver dúvidas.";
+      return mostrar("negado");
+    }
+  } catch (e) { /* tenta de novo */ }
+  // O Pix pode levar alguns segundos para compensar: tenta até 6 vezes (~15 s)
+  if (tentativa < 6) return setTimeout(() => verificar(tentativa + 1), 2500);
+  mostrar("negado");
+}
+verificar();
+</script>
+</body>
+</html>
