@@ -393,6 +393,8 @@ const realApi = {
       if (!ex) { const { data: novo, error: e1 } = await sb.from('clientes').insert({ nome: f.nome, telefone: tel }).select('id').single(); if (e1) throw e1; ex = novo; }
       cliente_id = ex.id;
     }
+    // Segurança extra: expira as pendentes vencidas (o banco também faz isso a cada minuto)
+    await sb.from('reservas').update({ status: 'expirada' }).eq('status', 'pendente').lt('expira_em', new Date().toISOString());
     const base = { produto_id: f.produto_id, nome: f.bloqueio ? 'Bloqueio' : f.nome, telefone: tel, valor_centavos: f.valor_centavos, status: 'paga', origem: 'manual', cliente_id, observacoes: f.observacoes };
     const { error } = await sb.from('reservas').insert((f.dias || [f.data]).map(data => ({ ...base, data })));
     if (error) throw error;
